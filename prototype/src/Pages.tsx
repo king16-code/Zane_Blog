@@ -2,7 +2,7 @@ import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEve
 import CursorGrid from "./components/CursorGrid";
 import { GRID_FX } from "./gridConfig";
 
-type PageProps = { view: "works" | "notes" | "growth" | "about" | "contact" };
+type PageProps = { view: "works" | "notes" | "growth" | "about" | "friends" | "contact" };
 
 function PageTop() {
   return (
@@ -89,9 +89,7 @@ function WorksPage() {
   return (
     <>
       <PageTop />
-      <PageHeader kicker="COLLECTION / 作品牌组" title="作品牌组" en="SELECTED WORKS · 03">
-        三张牌，三件真实做过的事。只公开能核对的三个作品；草稿和已删除的闪避肉鸽不进入列表。
-      </PageHeader>
+      <PageHeader kicker="COLLECTION / 作品牌组" title="作品牌组" en="SELECTED WORKS · COLLECTION" />
       <div className="works-grid">
         {works.map((w) => (
           <article className="work-card" key={w.no} style={{ "--accent": w.accent } as CSSProperties}>
@@ -116,10 +114,6 @@ function WorksPage() {
           </article>
         ))}
       </div>
-      <div className="page-note">
-        <span>RULES / 收录规则</span>
-        <p>只放作品、职责、AI 参与方式和证据都能核对的三件作品。项目具体数据见作品详情页（下一步接入）。</p>
-      </div>
       <PageFoot />
     </>
   );
@@ -135,6 +129,45 @@ type NoteDraft = { id: string | null; title: string; category: NoteCategory; bod
 const NOTE_CATS: NoteCategory[] = ["制作手记", "学习小记", "生活随想"];
 const NOTE_COLOR: Record<NoteCategory, string> = { "制作手记": "#dcb8ff", "学习小记": "#ffd58b", "生活随想": "#ffc3ee" };
 const NOTE_KEY = "zane-alpha-notes-v1";
+
+const publishedNotes = [
+  {
+    id: "cuxin-is-not-an-accident",
+    category: "学习小记",
+    date: "2026.10.22",
+    accent: "#ffd58b",
+    title: "粗心从来不是借口",
+    paragraphs: [
+      "很多人把粗心当成单纯的运气不好、偶然失误，并且认为它和真正的能力无关。",
+      "我认为粗心从来不是单独的缺点，它是个人综合总能力输出的最终结果。粗心和细心不是对立关系，它们只是个人稳定度与自我调控能力的连续状态。",
+      "没有人可以完全不犯错，出错是人类认知的固有属性。每个人都有自己的容错空间，而容错本身，也是能力的一部分。",
+      "我们所有的练习、努力、积累，从来不是为了彻底消灭错误——没有人能永远零失误。我们真正在做的，是不断缩小自己的容错范围，降低粗心而失误的发生概率。",
+      "哪怕是瞬时走神、疲惫失误、瞬间笔误，都不是纯粹的随机意外。它反映了你专注力、状态调控、快速回稳的内在能力。考满分的人，不是脑子里从没出错，而是在思考过程中，提前发现、修正、拦截了自己的错误。",
+      "所以，粗心从来不是借口，它是真实的能力反馈。成长，就是不断稳定心态、优化思维习惯、一点点压缩自己的容错空间。",
+    ],
+  },
+  {
+    id: "courage-creates-opportunity",
+    category: "生活随想",
+    date: "2026.12.16",
+    accent: "#ffc3ee",
+    title: "勇气创造机遇",
+    paragraphs: [
+      "大多数人失败，并不是因为能力不足，而是因为缺少勇气。",
+      "课堂上，我们都见过这样的场景：老师给出取得好成绩、获得奖励或展示自己的宝贵机会。风险很小，回报也很明确，但几乎没有人举手。",
+      "为什么？",
+      "不是因为我们答不出问题，而是因为我们害怕。我们害怕被注视，害怕犯错，害怕在众人面前感到尴尬。于是，我们选择待在舒适区里。不被注意，似乎很安全。但安全永远不会带来成长。",
+      "很多人一辈子都在等待自己“准备充分”。他们等到自己完美无缺，等到没有人能够批评自己。但事实是，你永远不会觉得自己完全准备好了。",
+      "能力并不是在你变得优秀之后才显现出来的。只有当你选择展现自己时，别人才会看到你的能力。",
+      "如果你有实力，却从不展示，就不会有人知道你有多优秀。如果你总是保持低调，就只会被淹没在人群中。你可能不得不付出极大的努力，远比其他人更加努力，才能获得一点点关注。这是成长最缓慢、最被动的方式。",
+      "当别人犹豫时，你向前一步；当别人沉默时，你选择发声；当别人拒绝挑战时，你接受挑战。",
+      "当然我们不会盲目追逐机会。我们会客观地审视自己，清楚自己能够做什么。然后，我们抓住机会，在实践中锻炼，变得更加强大。",
+      "不愿走出舒适区的人，终将被自己限制。他们会不断后悔：为什么当时没有尝试？为什么错过了机会？为什么选择沉默？",
+      "勇气并不是毫无畏惧，而是即使感到紧张，也依然采取行动。",
+      "展现你的能力，抓住你的机会。不要等待别人发现你，要在众人面前发现自己。",
+    ],
+  },
+];
 
 function isNote(value: unknown): value is Note {
   if (typeof value !== "object" || value === null) return false;
@@ -225,12 +258,24 @@ function NotesPage() {
   return (
     <>
       <PageTop />
-      <PageHeader kicker="FIELD NOTES / 手记牌组" title="手记" en="FIELD NOTES · MY OWN DRAFTS">
-        在这里写制作手记、学习小记和生活随想。内容保存在本机浏览器里，暂不对外发布。
-      </PageHeader>
+      <PageHeader kicker="FIELD NOTES / 手记牌组" title="手记" en="FIELD NOTES · ESSAYS & DRAFTS" />
+      {publishedNotes.map((n) => (
+        <article className="published-note" key={n.id} style={{ "--accent": n.accent } as CSSProperties}>
+          <div className="published-head">
+            <span>{n.category}</span>
+            <time dateTime={n.date.replaceAll(".", "-")}>{n.date}</time>
+            <i>ESSAY / 手记</i>
+          </div>
+          <h2>{n.title}</h2>
+          <div className="published-body">
+            {n.paragraphs.map((p) => <p key={p}>{p}</p>)}
+          </div>
+          <footer>— Zane-Alpha</footer>
+        </article>
+      ))}
       <div className="notes-toolbar">
         <div>
-          <strong>{notes.length ? `${notes.length} 篇手记` : "还没有手记"}</strong>
+          <strong>{notes.length ? `${notes.length} 篇本机草稿` : "还没有本机草稿"}</strong>
           <small>{storageOk ? "仅保存在本机浏览器 · 未发布" : "浏览器禁用了本地存储，仅本会话有效"}</small>
         </div>
         <div className="notes-actions">
@@ -271,9 +316,9 @@ function NotesPage() {
       {notes.length === 0 && !draft ? (
         <div className="notes-empty">
           <span>EMPTY DECK</span>
-          <h2>这里还没有手记。</h2>
-          <p>点「写一篇手记」写下第一篇。</p>
-          <button className="note-btn primary" type="button" onClick={startNew}>＋ 写第一篇手记</button>
+          <h2>这里还没有本机草稿。</h2>
+          <p>点「写一篇手记」写下草稿，或导出 JSON 备份。</p>
+          <button className="note-btn primary" type="button" onClick={startNew}>＋ 写一篇草稿</button>
         </div>
       ) : null}
 
@@ -292,10 +337,6 @@ function NotesPage() {
           ))}
         </div>
       ) : null}
-      <div className="page-note">
-        <span>保存 / LOCAL</span>
-        <p>手记以 localStorage 草稿存在这台设备的当前浏览器中，不会上传或自动发布。更换浏览器 / 设备前可先「导出备份 JSON」，之后用「导入备份」恢复。</p>
-      </div>
       <PageFoot />
     </>
   );
@@ -304,65 +345,46 @@ function NotesPage() {
 /* ------------------------------------------------------------------ */
 /* GROWTH                                                             */
 /* ------------------------------------------------------------------ */
-const heat = Array.from({ length: 84 }, (_, i) => {
-  if (i < 28) return 0;
-  const k = (i * 7 + Math.floor(i / 7) * 3) % 13;
-  return k > 10 ? 3 : k > 7 ? 2 : k > 3 ? 1 : 0;
-});
-const weeks = [60, 90, 45, 120, 75, 150, 105, 135];
-const topics = [
-  { name: "C 语言", v: 35, c: "#ffd58b" },
-  { name: "数据结构", v: 25, c: "#ffb36a" },
-  { name: "前端基础", v: 23, c: "#dcb8ff" },
-  { name: "Vibe Coding", v: 17, c: "#8fe8df" },
-];
-const recent = [
-  { d: "DEC 24", min: "90 分钟", title: "C 语言 · 数据结构", desc: "整理 C 语言文件部分笔记；做链表练习。" },
-  { d: "DEC 23", min: "60 分钟", title: "前端基础", desc: "复习 HTML 结构与页面布局。" },
-  { d: "DEC 22", min: "45 分钟", title: "Vibe Coding", desc: "给《问津》的玩法复盘写一段草稿。" },
-];
+// No learning-time data has been recorded. Only render neutral empty states; never invent numbers.
+const emptyHeat = Array<number>(84).fill(0);
 
 function GrowthPage() {
   return (
     <>
       <PageTop />
-      <PageHeader kicker="GROWTH LOG / 成长档案" title="成长记录" en="GROWTH · PLAYER LOG">
-        把每天的学习时长和做题数记下来，把走过的路画成看得见的轨迹。
-      </PageHeader>
-      <p className="sample-badge">版式样张 · 时长为示例数据 · LeetCode 为 2026-12-24 真实快照</p>
+      <PageHeader kicker="GROWTH LOG / 成长档案" title="成长记录" en="GROWTH · PLAYER LOG" />
+      <p className="sample-badge">目前还没有手动录入的学习记录 · 仅右侧 LeetCode 为真实快照（2026-12-24）</p>
       <div className="stats-grid">
-        <div className="stat-card"><small>累计学习时长 / 示例</small><strong>14.5<em>小时</em></strong><span>由本人手动记录</span></div>
-        <div className="stat-card"><small>连续记录 / 示例</small><strong>7<em>天</em></strong><span>每天留一点痕迹</span></div>
-        <div className="stat-card"><small>已记录天数 / 示例</small><strong>12<em>天</em></strong><span>记录从 11 月开始</span></div>
+        <div className="stat-card"><small>累计学习时长</small><strong>—<em>小时</em></strong><span>还没有录入真实数据</span></div>
+        <div className="stat-card"><small>连续记录</small><strong>—<em>天</em></strong><span>还没有录入真实数据</span></div>
+        <div className="stat-card"><small>已记录天数</small><strong>—<em>天</em></strong><span>还没有录入真实数据</span></div>
         <div className="stat-card gold"><small>LEETCODE 已解 / 真实快照</small><strong>6<em>题</em></strong><span>简单 6 · 中等 0 · 困难 0</span></div>
       </div>
       <div className="growth-grid">
         <div className="growth-main">
           <div className="data-card heat-card">
-            <div className="data-head"><h2>学习热力图</h2><small>最近 12 周 · 颜色越深，时长越多（示例）</small></div>
+            <div className="data-head"><h2>学习热力图</h2><small>最近 12 周 · 暂无记录</small></div>
             <div className="heat-wrap">
               <div className="heat-days" aria-hidden="true"><span>一</span><span /><span>三</span><span /><span>五</span><span /><span>日</span></div>
-              <div className="heat-grid" aria-label="学习热力图，示例数据">
-                {heat.map((v, i) => <i key={i} data-level={v} />)}
+              <div className="heat-grid" aria-label="学习热力图，暂无记录">
+                {emptyHeat.map((v, i) => <i key={i} data-level={v} />)}
               </div>
-              <div className="heat-legend"><span>少</span><i data-level="0" /><i data-level="1" /><i data-level="2" /><i data-level="3" /><i data-level="4" /><span>多</span></div>
             </div>
+            <p className="empty-data">还没有学习时长记录，所以这里留空。</p>
           </div>
           <div className="growth-two">
             <div className="data-card bar-card">
-              <div className="data-head"><h2>每周学习时长</h2><small>分钟 · 示例</small></div>
-              <div className="bars" aria-label="每周学习时长，示例数据">
-                {weeks.map((v, i) => <div className="bar-col" key={i}><b>{v}</b><i style={{ height: `${Math.round(v / 150 * 100)}px` }} /><small>{i + 1}</small></div>)}
-              </div>
+              <div className="data-head"><h2>每周学习时长</h2><small>暂无记录</small></div>
+              <p className="empty-data">还没有每周时长记录。</p>
             </div>
             <div className="data-card topic-card">
-              <div className="data-head"><h2>学习主题分布</h2><small>示例</small></div>
-              {topics.map((t) => <div className="topic-row" key={t.name}><span>{t.name}</span><i><b style={{ width: `${t.v}%`, background: t.c }} /></i><small>{t.v}%</small></div>)}
+              <div className="data-head"><h2>学习主题分布</h2><small>暂无记录</small></div>
+              <p className="empty-data">还没有主题记录。</p>
             </div>
           </div>
           <div className="data-card recent-card">
-            <div className="data-head"><h2>最近的学习记录</h2><small>示例数据 · 非真实学习时长</small></div>
-            {recent.map((r) => <div className="recent-row" key={r.d}><b>{r.d}</b><em>{r.min}</em><div><strong>{r.title}</strong><small>{r.desc}</small></div></div>)}
+            <div className="data-head"><h2>最近的学习记录</h2><small>暂无记录</small></div>
+            <p className="empty-data">还没有学习记录。</p>
           </div>
         </div>
         <aside className="growth-side">
@@ -373,8 +395,7 @@ function GrowthPage() {
             <p>更新于 2026.12.24 · 读取自公开主页</p>
             <a href="https://leetcode.cn/u/6racious-yonathxgy/" target="_blank" rel="noreferrer">查看主页 ↗</a>
           </div>
-          <div className="data-card how-card"><small>HOW IT WORKS / 数据怎么来</small><p>学习时长、主题和复盘由我手动录入；LeetCode 累计解题数从公开主页读取。没有记录的日子留白，不补假数据。</p></div>
-          <div className="quote-card"><span>“</span><p>记录不比谁更忙，只为看见昨天走到了哪里。</p></div>
+          <div className="data-card how-card"><small>HOW IT WORKS / 数据怎么来</small><p>目前还没有手动录入的学习数据；LeetCode 累计解题数从公开主页读取。没有记录就留白，不补假数据。</p></div>
         </aside>
       </div>
       <PageFoot />
@@ -389,23 +410,20 @@ function AboutPage() {
   return (
     <>
       <PageTop />
-      <PageHeader kicker="ABOUT / 角色档案" title="关于我" en="PLAYER FILE · 01">
-        一个正在打基础的软件工程学生，想把想法做成作品。
-      </PageHeader>
+      <PageHeader kicker="ABOUT / 角色档案" title="关于我" en="PLAYER FILE · 01" />
       <div className="about-grid">
         <aside>
           <div className="profile-card">
             <div className="profile-photo"><img src="/avatar.jpg" alt="Zane-Alpha 的头像" /><span>PLAYER FILE / 01</span></div>
             <h2>Zane-Alpha</h2>
             <p>软件工程 · 2030 届</p>
-            <div className="profile-tags"><span>游戏与规则</span><span>交互作品</span><span>成长记录</span></div>
+            <div className="profile-tags"><span>交互作品</span><span>成长记录</span></div>
           </div>
-          <blockquote>“不想只玩别人的游戏，<br />想让别人玩我的游戏。”</blockquote>
         </aside>
         <div className="about-body">
           <section>
             <h2><small>01</small>我想成为什么样的人</h2>
-            <p>我是 Zane-Alpha，软件工程专业 2030 届学生。对游戏和交互作品有兴趣，也喜欢琢磨规则是怎么定出来的。比起只玩别人的游戏，我更想让别人来玩我做的东西——我来制定规则。</p>
+            <p>我是 Zane-Alpha，软件工程专业 2030 届学生。对交互作品和 AI 辅助开发有兴趣。</p>
             <p>现在正在学习 C 语言、数据结构、前端基础和 Vibe Coding；未来希望成为能独立完成前后端开发的全栈开发者。先从基础和完整的小项目开始。</p>
           </section>
           <section>
@@ -422,11 +440,10 @@ function AboutPage() {
           <section>
             <h2><small>03</small>我怎么看 AI 和作品</h2>
             <p>我不把 AI 生成的东西冒充成自己手写的。用过 DeepSeek 做游戏，也测试过把它和 Unity 接起来；在 51 点阵项目里，我负责下指令，并按自己的审美调显示效果。哪些是 AI 做的、我又做了什么，都会在作品里写清楚。</p>
-            <p>我想做的是完整项目：从需求、程序实现到界面展示、部署上线，而不是只交一段代码。</p>
           </section>
           <section>
-            <h2><small>04</small>游戏之外，我还想留下什么</h2>
-            <p>喜欢游戏，也喜欢琢磨规则；也希望通过手记和成长记录，留下学习中的小发现、踩过的坑和每天的轨迹。</p>
+            <h2><small>04</small>我还想留下什么</h2>
+            <p>希望通过手记和成长记录，留下学习中的小发现、踩过的坑和每天的轨迹。</p>
             <p className="about-sign">这就是现在的我。 — Zane-Alpha</p>
           </section>
         </div>
@@ -460,9 +477,7 @@ function ContactPage() {
   return (
     <>
       <PageTop />
-      <PageHeader kicker="OPEN CHANNEL / 联系" title="说个“你好”" en="CONTACT · OPEN CHANNEL">
-        也许就是下一次交流的开始。
-      </PageHeader>
+      <PageHeader kicker="OPEN CHANNEL / 联系" title="说个“你好”" en="CONTACT · OPEN CHANNEL" />
       <div className="contact-grid">
         <div className="email-card">
           <small>EMAIL / 最直接的方式</small>
@@ -476,12 +491,37 @@ function ContactPage() {
           <a href="https://github.com/king16-code" target="_blank" rel="noreferrer"><i>GH</i><span><small>GITHUB / 代码与仓库</small><b>github.com/king16-code</b></span><em>↗</em></a>
           <a href="https://space.bilibili.com/2027916632" target="_blank" rel="noreferrer"><i>B</i><span><small>BILIBILI / 哔哩哔哩</small><b>space.bilibili.com/<wbr />2027916632</b></span><em>↗</em></a>
           <a href="https://leetcode.cn/u/6racious-yonathxgy/" target="_blank" rel="noreferrer"><i>LC</i><span><small>LEETCODE / 做题记录</small><b>6racious-yonathxgy</b></span><em>↗</em></a>
-          <a href="#/works"><i>W</i><span><small>WORK / 先看看我做过什么</small><b>三个作品 · 从作品开始认识我</b></span><em>→</em></a>
+          <a href="#/works"><i>W</i><span><small>WORK / 先看看我做过什么</small><b>作品收藏 · 从作品开始认识我</b></span><em>→</em></a>
         </div>
       </div>
       <div className="page-note">
         <span>WELCOME / 欢迎交流</span>
         <p>项目交流 · 学习心得 · 游戏制作 · 一起做点东西</p>
+      </div>
+      <PageFoot />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* FRIENDS                                                            */
+/* ------------------------------------------------------------------ */
+function FriendsPage() {
+  return (
+    <>
+      <PageTop />
+      <PageHeader kicker="ALLIANCE / 友链" title="友链" en="FRIENDS · ALLIANCE" />
+      <div className="friends-wrap">
+        <a className="friend-card" href="http://qa621.github.io" target="_blank" rel="noreferrer">
+          <div className="friend-seal" aria-hidden="true"><span>Q</span></div>
+          <div className="friend-copy">
+            <small>FRIEND 01 / QIU'S STATION</small>
+            <h2>Qiu 的小站</h2>
+            <p>记录学习，收藏灵感，做喜欢的游戏。</p>
+            <b>qa621.github.io <span>↗</span></b>
+          </div>
+          <div className="friend-visit">VISIT <span>→</span></div>
+        </a>
       </div>
       <PageFoot />
     </>
@@ -499,6 +539,7 @@ export default function PageView({ view }: PageProps) {
         {view === "notes" && <NotesPage />}
         {view === "growth" && <GrowthPage />}
         {view === "about" && <AboutPage />}
+        {view === "friends" && <FriendsPage />}
         {view === "contact" && <ContactPage />}
       </div>
     </main>

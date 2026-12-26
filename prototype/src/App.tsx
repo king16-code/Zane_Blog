@@ -13,19 +13,19 @@ const HOLO_FX = {
 } as const;
 
 const sections = [
-  { label: "首页", en: "HOME", kind: "LAND · 起始之门", sub: "身份 · 一句话 · 从这里开始", image: "/cards/home.png", accent: "#ffd58b", deep: "#2a164c" },
-  { label: "作品", en: "WORKS", kind: "ARTIFACT · 三器牌组", sub: "三张收藏卡 · 三件真实作品", image: "/cards/works.png", accent: "#ffb36a", deep: "#3a1722" },
-  { label: "手记", en: "NOTES", kind: "SPELL · 秘典书阁", sub: "把踩过的坑与想明白的事写下", image: "/cards/notes.png", accent: "#dcb8ff", deep: "#1d184b" },
+  { label: "作品", en: "WORKS", kind: "ARTIFACT · 作品牌组", sub: "作品收藏卡 · 持续更新", image: "/cards/works.png", accent: "#ffb36a", deep: "#3a1722" },
   { label: "成长", en: "GROWTH", kind: "ASCENT · 晋升星盘", sub: "学习时长、热力图与 LeetCode", image: "/cards/growth.png", accent: "#ffc3ee", deep: "#211747" },
+  { label: "手记", en: "NOTES", kind: "SPELL · 秘典书阁", sub: "制作手记 · 学习小记 · 生活随想", image: "/cards/notes.png", accent: "#dcb8ff", deep: "#1d184b" },
   { label: "关于我", en: "ABOUT", kind: "HERO · 英雄档案", sub: "角色档案 · 能力事实与方向", image: "/cards/about.png", accent: "#ffd09a", deep: "#32182e" },
+  { label: "友链", en: "FRIENDS", kind: "ALLIANCE · 旅人契约", sub: "朋友的小站 · 去更大的世界看看", image: "/cards/friends.png", accent: "#ffd58b", deep: "#192447" },
   { label: "联系", en: "CONTACT", kind: "SIGNAL · 信使徽记", sub: "邮箱 · GitHub · B站 · LeetCode", image: "/cards/contact.png", accent: "#d3ccff", deep: "#1a1e4c" },
 ];
 
-type View = "home" | "works" | "notes" | "growth" | "about" | "contact";
+type View = "home" | "works" | "notes" | "growth" | "about" | "friends" | "contact";
 
 function readView(): View {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  return hash === "works" || hash === "notes" || hash === "growth" || hash === "about" || hash === "contact"
+  return hash === "works" || hash === "notes" || hash === "growth" || hash === "about" || hash === "friends" || hash === "contact"
     ? hash
     : "home";
 }
@@ -60,14 +60,15 @@ export default function App() {
           <img
             className="landing-foreground"
             src="/landing-foreground.png"
-            alt="你好，我是 Zane-Alpha。软件工程 2030 届；喜欢游戏，也喜欢琢磨规则。正在学习 C 语言、数据结构与前端基础，用 AI 和代码把想法做成能玩的作品。"
+            alt="你好，我是 Zane-Alpha。软件工程 2030 届。正在学习 C 语言、数据结构与前端基础，用 AI 和代码把想法做成能玩的作品。"
           />
           <div className="mobile-hero">
             <p className="mh-kicker">SOFTWARE ENGINEERING / CLASS OF 2030</p>
             <p className="mh-hello">你好，我是</p>
             <h1 className="mh-title"><span>Zane</span><strong>-Alpha</strong><i>.</i></h1>
+            <img className="mh-avatar" src="/avatar.jpg" alt="Zane-Alpha 的头像" />
             <p className="mh-role">软件工程 · 2030 届</p>
-            <p className="mh-copy">喜欢游戏，也喜欢琢磨规则。<br />正在学习 C 语言、数据结构与前端基础，<br />用 AI 和代码把想法做成能玩的作品。</p>
+            <p className="mh-copy">正在学习 C 语言、数据结构与前端基础，<br />用 AI 和代码把想法做成能玩的作品。</p>
           </div>
           <div
             className="orb-mount"
