@@ -165,9 +165,9 @@ type PublishedNote = {
 const publishedNotes: PublishedNote[] = [
   {
     id: "cuxin-is-not-an-accident",
-    category: "学习手记",
+    category: "生活随想",
     date: "2026.10.22",
-    accent: "#ffd58b",
+    accent: "#ffc3ee",
     title: "粗心从来不是借口",
     paragraphs: [
       "很多人把粗心当成单纯的运气不好、偶然失误，并且认为它和真正的能力无关。",

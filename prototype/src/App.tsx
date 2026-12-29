@@ -31,8 +31,8 @@ type Section = {
 
 // 删掉成长、把原来的作品拆成游戏 / 非游戏后，牌组仍是六张。
 const sections: Section[] = [
-  { label: "游戏作品", en: "GAMES", kind: "GAME WORKS · 游戏牌组", sub: "问津 · 雷霆战机 · 交互与实验", image: "/cards/games.png", accent: "#ff9c87", deep: "#3b1624", view: "games", href: "#/games" },
-  { label: "非游戏作品", en: "BUILD", kind: "NON-GAME · 造物牌组", sub: "51 点阵温度表情系统 · 课程设计", image: "/cards/non-games.png", accent: "#ffd58b", deep: "#2b1a2f", view: "non-games", href: "#/non-games", cardClass: "card-label-long" },
+  { label: "游戏作品", en: "GAMES", kind: "GAME WORKS · 游戏牌组", sub: "游戏形态的交互作品", image: "/cards/games.png", accent: "#ff9c87", deep: "#3b1624", view: "games", href: "#/games" },
+  { label: "非游戏作品", en: "BUILD", kind: "NON-GAME · 造物牌组", sub: "游戏之外的交互与技术作品", image: "/cards/non-games.png", accent: "#ffd58b", deep: "#2b1a2f", view: "non-games", href: "#/non-games", cardClass: "card-label-long" },
   { label: "手记", en: "NOTES", kind: "SPELL · 秘典书阁", sub: "学习手记 · 生活随想", image: "/cards/notes.png", accent: "#dcb8ff", deep: "#1d184b", view: "notes", href: "#/notes/study" },
   { label: "关于我", en: "ABOUT", kind: "HERO · 英雄档案", sub: "角色档案 · 能力事实与方向", image: "/cards/about.png", accent: "#ffd09a", deep: "#32182e", view: "about", href: "#/about" },
   { label: "友链", en: "FRIENDS", kind: "ALLIANCE · 旅人契约", sub: "朋友的小站 · 去更大的世界看看", image: "/cards/friends.png", accent: "#ffd58b", deep: "#192447", view: "friends", href: "#/friends" },
