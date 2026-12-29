@@ -1,8 +1,11 @@
-import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import CursorGrid from "./components/CursorGrid";
 import { GRID_FX } from "./gridConfig";
+import { KAPREKAR_6174_CODE } from "./noteCode";
 
-type PageProps = { view: "works" | "notes" | "growth" | "about" | "friends" | "contact" };
+type NoteSection = "study" | "life";
+type PageProps = { view: "games" | "non-games" | "notes" | "about" | "friends" | "contact"; noteSection: NoteSection };
 
 function PageTop() {
   return (
@@ -39,25 +42,13 @@ function PageFoot() {
 }
 
 /* ------------------------------------------------------------------ */
-/* WORKS                                                              */
+/* WORKS · split into two independent boards                               */
 /* ------------------------------------------------------------------ */
-const works = [
+type Work = { no: string; kind: string; emblem: string; accent: string; title: string; lead: string; role: string; tags: string[]; points: string[]; foot: string; link?: string };
+
+const gameWorks: Work[] = [
   {
-    no: "01", kind: "COURSE BUILD · 硬件装置", emblem: "51", accent: "#ffb36a",
-    title: "基于 8×8 点阵与 DS18B20 的温度表情显示系统",
-    lead: "C 语言课程设计 · 2026.12.21 当天开始并完成。用 DS18B20 读温度，8×8 点阵显示表情，三位数码管同步报数。",
-    role: "独立完成 · AI 辅助",
-    tags: ["STC89C52RC", "DS18B20", "8×8 点阵", "三位共阴数码管", "C 语言"],
-    points: [
-      "低于 22℃ 雪花 v7 两帧循环；22–26℃ 笑脸 v2；高于 26℃ 火焰 v25 十帧循环。",
-      "加入 0.2℃ 回差，避免温度在阈值附近时表情来回跳。",
-      "等待 DS18B20 约 750ms 转换时不用空等：主循环 70 遍 ShowStep() 继续扫描；整帧重复扫描 12 次解决最后一列偏亮。",
-      "AI 辅助，不写成“纯手写”：我下指令，并按自己的审美优化显示效果。",
-    ],
-    foot: "证据状态：已收到报告 + 视频 · 待脱敏公开",
-  },
-  {
-    no: "02", kind: "TEAM QUEST · 网页游戏", emblem: "津", accent: "#ff9c87",
+    no: "01", kind: "TEAM QUEST · 网页游戏", emblem: "津", accent: "#ff9c87",
     title: "问津",
     lead: "静态交互解谜网页游戏 · 2026 · 三人团队。校级赛晋级、进入省赛，未获奖；公开截图与试玩链接尚缺。",
     role: "参与策划 · 玩法微调建议 · 剧情完善",
@@ -70,7 +61,7 @@ const works = [
     foot: "公开状态：作品说明可公开 · 截图 / 试玩待补",
   },
   {
-    no: "03", kind: "AI LINK TEST · 接入实验", emblem: "雷", accent: "#ffa985",
+    no: "02", kind: "AI LINK TEST · 接入实验", emblem: "雷", accent: "#ffa985",
     title: "雷霆战机",
     lead: "Unity × DeepSeek 接入测试。代码由 DeepSeek 生成，我负责把生成的部分接进 Unity，并完成联调。",
     role: "Unity 与 DeepSeek 的接入 / 联调",
@@ -85,14 +76,31 @@ const works = [
   },
 ];
 
-function WorksPage() {
+const nonGameWorks: Work[] = [
+  {
+    no: "01", kind: "COURSE BUILD · 硬件装置", emblem: "51", accent: "#ffb36a",
+    title: "基于 8×8 点阵与 DS18B20 的温度表情显示系统",
+    lead: "C 语言课程设计 · 2026.12.21 当天开始并完成。用 DS18B20 读温度，8×8 点阵显示表情，三位数码管同步报数。",
+    role: "独立完成 · AI 辅助",
+    tags: ["STC89C52RC", "DS18B20", "8×8 点阵", "三位共阴数码管", "C 语言"],
+    points: [
+      "低于 22℃ 雪花 v7 两帧循环；22–26℃ 笑脸 v2；高于 26℃ 火焰 v25 十帧循环。",
+      "加入 0.2℃ 回差，避免温度在阈值附近时表情来回跳。",
+      "等待 DS18B20 约 750ms 转换时不用空等：主循环 70 遍 ShowStep() 继续扫描；整帧重复扫描 12 次解决最后一列偏亮。",
+      "AI 辅助，不写成“纯手写”：我下指令，并按自己的审美优化显示效果。",
+    ],
+    foot: "证据状态：已收到报告 + 视频 · 待脱敏公开",
+  },
+];
+
+function WorkBoard({ title, kicker, en, items, layout }: { title: string; kicker: string; en: string; items: Work[]; layout: "games" | "non-games" }) {
   return (
     <>
       <PageTop />
-      <PageHeader kicker="COLLECTION / 作品牌组" title="作品牌组" en="SELECTED WORKS · COLLECTION" />
-      <div className="works-grid">
-        {works.map((w) => (
-          <article className="work-card" key={w.no} style={{ "--accent": w.accent } as CSSProperties}>
+      <PageHeader kicker={kicker} title={title} en={en} />
+      <div className={`works-grid works-grid-${layout}`}>
+        {items.map((w) => (
+          <article className="work-card" key={w.title} style={{ "--accent": w.accent } as CSSProperties}>
             <div className="work-top">
               <span className="work-no">{w.no}</span>
               <span className="work-kind">{w.kind}</span>
@@ -119,21 +127,45 @@ function WorksPage() {
   );
 }
 
+function GamesPage() {
+  return <WorkBoard title="游戏作品" kicker="GAME WORKS / 游戏牌组" en="PLAYABLE WORLDS · COLLECTION" items={gameWorks} layout="games" />;
+}
+
+function NonGamesPage() {
+  return <WorkBoard title="非游戏作品" kicker="NON-GAME WORKS / 造物牌组" en="OTHER BUILDS · COLLECTION" items={nonGameWorks} layout="non-games" />;
+}
+
 /* ------------------------------------------------------------------ */
 /* NOTES                                                              */
 /* ------------------------------------------------------------------ */
-type NoteCategory = "制作手记" | "学习小记" | "生活随想";
+type NoteCategory = "学习手记" | "生活随想";
 type Note = { id: string; title: string; category: NoteCategory; body: string; createdAt: string; updatedAt: string };
 type NoteDraft = { id: string | null; title: string; category: NoteCategory; body: string };
 
-const NOTE_CATS: NoteCategory[] = ["制作手记", "学习小记", "生活随想"];
-const NOTE_COLOR: Record<NoteCategory, string> = { "制作手记": "#dcb8ff", "学习小记": "#ffd58b", "生活随想": "#ffc3ee" };
+const NOTE_CATS: NoteCategory[] = ["学习手记", "生活随想"];
+const NOTE_COLOR: Record<NoteCategory, string> = { "学习手记": "#ffd58b", "生活随想": "#ffc3ee" };
+const NOTE_SECTIONS: { key: NoteSection; category: NoteCategory; en: string }[] = [
+  { key: "study", category: "学习手记", en: "STUDY NOTES" },
+  { key: "life", category: "生活随想", en: "LIFE NOTES" },
+];
 const NOTE_KEY = "zane-alpha-notes-v1";
 
-const publishedNotes = [
+type PublishedNote = {
+  id: string;
+  category: string;
+  date: string;
+  accent: string;
+  title: string;
+  paragraphs: string[];
+  code?: string;
+  fullCode?: string;
+  codeFile?: string;
+};
+
+const publishedNotes: PublishedNote[] = [
   {
     id: "cuxin-is-not-an-accident",
-    category: "学习小记",
+    category: "学习手记",
     date: "2026.10.22",
     accent: "#ffd58b",
     title: "粗心从来不是借口",
@@ -167,13 +199,41 @@ const publishedNotes = [
       "展现你的能力，抓住你的机会。不要等待别人发现你，要在众人面前发现自己。",
     ],
   },
+  {
+    id: "kaprekar-6174-black-hole",
+    category: "学习手记",
+    date: "2026.12.28",
+    accent: "#ffb36a",
+    title: "6174 数字黑洞：用 qsort 模拟卡普雷卡尔变换",
+    paragraphs: [
+      "今天做的是「6174 数字黑洞」，也叫卡普雷卡尔变换。题意：给 k 组四位数，把四个数字分别排成降序与升序，用大数减小数，再把差按同样的方法继续算，直到得到 6174，输出需要多少次。",
+      "用程序核对了几组：1234 → 3 次；3524 → 3 次；2111 → 5 次。",
+      "我用的是直接模拟。用 char s[5] 保存四位数字并多留一个位置放 '\\0'，这样就可以用 strcmp(s, \"6174\") 判断是否结束。读取每组前先用一个字符吃掉上一行留下的换行，否则 %c 会把换行也当成数字读进去。",
+      "每一轮都要准备两份数组 a[4] 和 b[4]。数组不能直接赋值——char a = s 既不是拷贝，类型也不对应，要用循环逐位复制。然后用 qsort(a, 4, sizeof(char), L321) 排成降序，qsort(b, 4, sizeof(char), L123) 排成升序。L123 和 L321 只是函数名，比较函数里 return 的方向要和升降序一致。",
+      "差值用 c_to_c 拆回四个字符：从个位开始取 '0' + jian % 10，再 jian /= 10。这样差不足四位时也会补上前导零（例如 0999），下一轮仍然按四位数处理。",
+      "我在注释里记下了几种错法：是 char a = s 而不是逐位复制；qsort 的元素大小写成 sizeof(int) 而不是 sizeof(char)；还有写 jian /= 10 时漏掉等号。这些细节会直接让结果出错。",
+    ],
+    code: "while (strcmp(s, \"6174\") != 0) {\n    cnt++;\n    char a[4] = {0}, b[4] = {0};\n    for (int y = 0; y < 4; y++) {\n        a[y] = s[y];\n        b[y] = s[y];\n    }\n    qsort(a, 4, sizeof(char), L321); // 降序\n    qsort(b, 4, sizeof(char), L123); // 升序\n    c_to_c(a, b, s);\n}",
+    fullCode: KAPREKAR_6174_CODE,
+    codeFile: "main.c",
+  },
 ];
 
-function isNote(value: unknown): value is Note {
-  if (typeof value !== "object" || value === null) return false;
+// Read both the new categories and the old ones. Old local drafts are kept, never discarded:
+// 学习小记 → 学习手记, and 制作手记 is folded into 学习手记 as the two-board taxonomy.
+function normalizeCategory(value: unknown): NoteCategory | null {
+  if (value === "生活随想") return "生活随想";
+  if (value === "学习手记" || value === "学习小记" || value === "制作手记") return "学习手记";
+  return null;
+}
+
+function normalizeNote(value: unknown): Note | null {
+  if (typeof value !== "object" || value === null) return null;
   const n = value as Partial<Note>;
-  return typeof n.id === "string" && typeof n.title === "string" && typeof n.body === "string"
-    && NOTE_CATS.includes(n.category as NoteCategory) && typeof n.createdAt === "string" && typeof n.updatedAt === "string";
+  const category = normalizeCategory(n.category);
+  if (!category || typeof n.id !== "string" || typeof n.title !== "string" || typeof n.body !== "string"
+    || typeof n.createdAt !== "string" || typeof n.updatedAt !== "string") return null;
+  return { id: n.id, title: n.title, category, body: n.body, createdAt: n.createdAt, updatedAt: n.updatedAt };
 }
 
 function readNotes(): Note[] {
@@ -181,16 +241,141 @@ function readNotes(): Note[] {
     const raw = window.localStorage.getItem(NOTE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isNote) : [];
+    return Array.isArray(parsed) ? parsed.map(normalizeNote).filter((n): n is Note => n !== null) : [];
   } catch {
     return [];
   }
 }
 
-function NotesPage() {
+function FullCodeDialog({ note, onClose, triggerRef }: { note: PublishedNote; onClose: () => void; triggerRef: RefObject<HTMLButtonElement | null> }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  const [copied, setCopied] = useState<"ok" | "error" | null>(null);
+  const source = note.fullCode ?? "";
+  const lines = source.split("\n");
+  const file = note.codeFile ?? "main.c";
+
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+
+  useEffect(() => {
+    const previousBody = document.body.style.overflow;
+    const previousHtml = document.documentElement.style.overflow;
+    const pageRoot = document.querySelector<HTMLElement>(".page");
+    const rail = document.querySelector<HTMLElement>(".side-directory");
+    const railWasHidden = rail?.getAttribute("aria-hidden");
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    pageRoot?.setAttribute("inert", "");
+    rail?.setAttribute("aria-hidden", "true");
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const root = dialogRef.current;
+      if (!root) return;
+      const nodes = Array.from(root.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => el.getClientRects().length > 0);
+      if (!nodes.length) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousBody;
+      document.documentElement.style.overflow = previousHtml;
+      pageRoot?.removeAttribute("inert");
+      if (rail) {
+        if (railWasHidden == null) rail.removeAttribute("aria-hidden");
+        else rail.setAttribute("aria-hidden", railWasHidden);
+      }
+      window.setTimeout(() => triggerRef.current?.focus({ preventScroll: true }), 0);
+    };
+  }, [triggerRef]);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(source);
+      setCopied("ok");
+    } catch {
+      try {
+        const box = document.createElement("textarea");
+        box.value = source;
+        box.style.position = "fixed";
+        box.style.opacity = "0";
+        document.body.appendChild(box);
+        box.select();
+        const ok = document.execCommand("copy");
+        box.remove();
+        setCopied(ok ? "ok" : "error");
+      } catch {
+        setCopied("error");
+      }
+    }
+    window.setTimeout(() => setCopied(null), 1800);
+  };
+
+  return createPortal(
+    <div className="code-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onCloseRef.current(); }}>
+      <div className="code-window" role="dialog" aria-modal="true" aria-labelledby="full-code-title" ref={dialogRef}>
+        <div className="code-window-bar">
+          <div className="code-window-dots" aria-hidden="true"><i /><i /><i /></div>
+          <div className="code-window-title">
+            <span className="code-window-glyph" aria-hidden="true">{"</>"}</span>
+            <strong id="full-code-title">{file}</strong>
+            <small>C · {lines.length} 行</small>
+          </div>
+          <div className="code-window-actions">
+            <button type="button" className={`code-copy${copied === "ok" ? " is-copied" : ""}`} onClick={copyCode}>
+              {copied === "ok" ? "已复制 ✓" : copied === "error" ? "复制失败" : "复制代码"}
+            </button>
+            <button type="button" className="code-close" ref={closeRef} onClick={() => onCloseRef.current()} aria-label="关闭代码窗口">×</button>
+          </div>
+        </div>
+        <pre className="code-scroll" tabIndex={0} aria-label={`${file} 完整代码，共 ${lines.length} 行`}>
+          <code>
+            {lines.map((line, i) => (
+              <span className="code-line" key={i}>
+                <span className="code-line-no" aria-hidden="true">{i + 1}</span>
+                <span className="code-line-text">{line || " "}</span>
+              </span>
+            ))}
+          </code>
+        </pre>
+        <div className="code-window-foot">
+          <span>READ ONLY · 完整源代码</span>
+          <span><kbd>Esc</kbd> 关闭 · 可滚动查看</span>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function NotesPage({ noteSection }: { noteSection: NoteSection }) {
   const [notes, setNotes] = useState<Note[]>(readNotes);
   const [draft, setDraft] = useState<NoteDraft | null>(null);
   const [storageOk, setStorageOk] = useState(true);
+  const [openCodeId, setOpenCodeId] = useState<string | null>(null);
+  const codeTriggerRef = useRef<HTMLButtonElement>(null);
+  const activeCategory: NoteCategory = noteSection === "study" ? "学习手记" : "生活随想";
+  const visiblePublished = publishedNotes.filter((n) => n.category === activeCategory);
+  const visibleDrafts = notes.filter((n) => n.category === activeCategory);
+  const activeDraft = draft && draft.category === activeCategory ? draft : null;
+  const openCodeNote = publishedNotes.find((n) => n.id === openCodeId && n.fullCode);
+  const closeCode = useCallback(() => setOpenCodeId(null), []);
 
   useEffect(() => {
     try {
@@ -201,7 +386,7 @@ function NotesPage() {
     }
   }, [notes]);
 
-  const startNew = () => setDraft({ id: null, title: "", category: "制作手记", body: "" });
+  const startNew = () => setDraft({ id: null, title: "", category: activeCategory, body: "" });
   const startEdit = (note: Note) => setDraft({ id: note.id, title: note.title, category: note.category, body: note.body });
 
   const saveDraft = (event: FormEvent<HTMLFormElement>) => {
@@ -243,7 +428,7 @@ function NotesPage() {
     try {
       const parsed: unknown = JSON.parse(await file.text());
       if (!Array.isArray(parsed)) throw new Error("not an array");
-      const incoming = parsed.filter(isNote);
+      const incoming = parsed.map(normalizeNote).filter((n): n is Note => n !== null);
       if (incoming.length !== parsed.length) throw new Error("invalid note");
       if (notes.length && !window.confirm("导入会替换当前所有手记，继续？")) return;
       setNotes(incoming);
@@ -259,7 +444,20 @@ function NotesPage() {
     <>
       <PageTop />
       <PageHeader kicker="FIELD NOTES / 手记牌组" title="手记" en="FIELD NOTES · ESSAYS & DRAFTS" />
-      {publishedNotes.map((n) => (
+      <nav className="notes-switch" aria-label="手记分类">
+        {NOTE_SECTIONS.map((section, i) => {
+          const active = section.key === noteSection;
+          const count = publishedNotes.filter((n) => n.category === section.category).length;
+          return (
+            <a key={section.key} href={`#/notes/${section.key}`} className={`notes-switch-btn${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>
+              <span className="notes-switch-no">0{i + 1}</span>
+              <span className="notes-switch-copy"><small>{section.en}</small><b>{section.category}</b></span>
+              <span className="notes-switch-count">{String(count).padStart(2, "0")}</span>
+            </a>
+          );
+        })}
+      </nav>
+      {visiblePublished.map((n) => (
         <article className="published-note" key={n.id} style={{ "--accent": n.accent } as CSSProperties}>
           <div className="published-head">
             <span>{n.category}</span>
@@ -270,13 +468,22 @@ function NotesPage() {
           <div className="published-body">
             {n.paragraphs.map((p) => <p key={p}>{p}</p>)}
           </div>
+          {n.code ? <pre className="published-code"><code>{n.code}</code></pre> : null}
+          {n.fullCode ? (
+            <button ref={codeTriggerRef} type="button" className="code-launcher" aria-haspopup="dialog" onClick={() => setOpenCodeId(n.id)}>
+              <span className="code-launcher-glyph" aria-hidden="true">{"</>"}</span>
+              <span className="code-launcher-copy"><small>FULL SOURCE / 只读源文件</small><b>查看完整代码</b></span>
+              <span className="code-launcher-file">{n.codeFile} · {n.fullCode.split("\n").length} 行</span>
+              <span className="code-launcher-arrow" aria-hidden="true">→</span>
+            </button>
+          ) : null}
           <footer>— Zane-Alpha</footer>
         </article>
       ))}
       <div className="notes-toolbar">
         <div>
-          <strong>{notes.length ? `${notes.length} 篇本机草稿` : "还没有本机草稿"}</strong>
-          <small>{storageOk ? "仅保存在本机浏览器 · 未发布" : "浏览器禁用了本地存储，仅本会话有效"}</small>
+          <strong>{visibleDrafts.length ? `${visibleDrafts.length} 篇本机草稿` : "还没有本机草稿"}</strong>
+          <small>{storageOk ? `当前小板块：${activeCategory} · 仅保存在本机浏览器 · 未发布` : "浏览器禁用了本地存储，仅本会话有效"}</small>
         </div>
         <div className="notes-actions">
           <button className="note-btn primary" type="button" onClick={startNew}>＋ 写一篇手记</button>
@@ -285,46 +492,46 @@ function NotesPage() {
         </div>
       </div>
 
-      {draft ? (
+      {activeDraft ? (
         <form className="note-editor" onSubmit={saveDraft}>
           <div className="note-editor-head">
-            <h2>{draft.id ? "编辑手记" : "写一篇新手记"}</h2>
+            <h2>{activeDraft.id ? "编辑手记" : "写一篇新手记"}</h2>
             <button type="button" onClick={() => setDraft(null)}>取消</button>
           </div>
           <div className="note-editor-row">
             <label>分类
-              <select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as NoteCategory })}>
+              <select value={activeDraft.category} onChange={(e) => setDraft({ ...activeDraft, category: e.target.value as NoteCategory })}>
                 {NOTE_CATS.map((c) => <option key={c}>{c}</option>)}
               </select>
             </label>
             <label className="grow">标题
-              <input autoFocus required maxLength={80} value={draft.title} placeholder="给这篇手记起个标题"
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+              <input autoFocus required maxLength={80} value={activeDraft.title} placeholder="给这篇手记起个标题"
+                onChange={(e) => setDraft({ ...activeDraft, title: e.target.value })} />
             </label>
           </div>
           <label className="note-body-label">正文
-            <textarea rows={9} maxLength={20000} value={draft.body} placeholder="写想法、踩过的坑、做过的小实验……"
-              onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
+            <textarea rows={9} maxLength={20000} value={activeDraft.body} placeholder="写想法、踩过的坑、做过的小实验……"
+              onChange={(e) => setDraft({ ...activeDraft, body: e.target.value })} />
           </label>
           <div className="note-editor-foot">
             <small>保存后只在这个浏览器里；不会自动公开。建议定期导出备份。</small>
-            <button className="note-btn primary" type="submit">{draft.id ? "保存修改" : "保存手记"}</button>
+            <button className="note-btn primary" type="submit">{activeDraft.id ? "保存修改" : "保存手记"}</button>
           </div>
         </form>
       ) : null}
 
-      {notes.length === 0 && !draft ? (
+      {visibleDrafts.length === 0 && !activeDraft ? (
         <div className="notes-empty">
-          <span>EMPTY DECK</span>
+          <span>EMPTY · {NOTE_SECTIONS.find((s) => s.key === noteSection)?.en}</span>
           <h2>这里还没有本机草稿。</h2>
-          <p>点「写一篇手记」写下草稿，或导出 JSON 备份。</p>
+          <p>点「写一篇手记」写下当前小板块的草稿，或导出 JSON 备份。</p>
           <button className="note-btn primary" type="button" onClick={startNew}>＋ 写一篇草稿</button>
         </div>
       ) : null}
 
-      {notes.length ? (
+      {visibleDrafts.length ? (
         <div className="notes-grid">
-          {notes.map((n) => (
+          {visibleDrafts.map((n) => (
             <article className="note-card note-entry" key={n.id} style={{ "--accent": NOTE_COLOR[n.category] } as CSSProperties}>
               <div className="note-top"><span>{n.category}</span><time dateTime={n.updatedAt}>{n.updatedAt.slice(0, 10).replaceAll("-", ".")}</time></div>
               <h2>{n.title}</h2>
@@ -337,67 +544,7 @@ function NotesPage() {
           ))}
         </div>
       ) : null}
-      <PageFoot />
-    </>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* GROWTH                                                             */
-/* ------------------------------------------------------------------ */
-// No learning-time data has been recorded. Only render neutral empty states; never invent numbers.
-const emptyHeat = Array<number>(84).fill(0);
-
-function GrowthPage() {
-  return (
-    <>
-      <PageTop />
-      <PageHeader kicker="GROWTH LOG / 成长档案" title="成长记录" en="GROWTH · PLAYER LOG" />
-      <p className="sample-badge">目前还没有手动录入的学习记录 · 仅右侧 LeetCode 为真实快照（2026-12-24）</p>
-      <div className="stats-grid">
-        <div className="stat-card"><small>累计学习时长</small><strong>—<em>小时</em></strong><span>还没有录入真实数据</span></div>
-        <div className="stat-card"><small>连续记录</small><strong>—<em>天</em></strong><span>还没有录入真实数据</span></div>
-        <div className="stat-card"><small>已记录天数</small><strong>—<em>天</em></strong><span>还没有录入真实数据</span></div>
-        <div className="stat-card gold"><small>LEETCODE 已解 / 真实快照</small><strong>6<em>题</em></strong><span>简单 6 · 中等 0 · 困难 0</span></div>
-      </div>
-      <div className="growth-grid">
-        <div className="growth-main">
-          <div className="data-card heat-card">
-            <div className="data-head"><h2>学习热力图</h2><small>最近 12 周 · 暂无记录</small></div>
-            <div className="heat-wrap">
-              <div className="heat-days" aria-hidden="true"><span>一</span><span /><span>三</span><span /><span>五</span><span /><span>日</span></div>
-              <div className="heat-grid" aria-label="学习热力图，暂无记录">
-                {emptyHeat.map((v, i) => <i key={i} data-level={v} />)}
-              </div>
-            </div>
-            <p className="empty-data">还没有学习时长记录，所以这里留空。</p>
-          </div>
-          <div className="growth-two">
-            <div className="data-card bar-card">
-              <div className="data-head"><h2>每周学习时长</h2><small>暂无记录</small></div>
-              <p className="empty-data">还没有每周时长记录。</p>
-            </div>
-            <div className="data-card topic-card">
-              <div className="data-head"><h2>学习主题分布</h2><small>暂无记录</small></div>
-              <p className="empty-data">还没有主题记录。</p>
-            </div>
-          </div>
-          <div className="data-card recent-card">
-            <div className="data-head"><h2>最近的学习记录</h2><small>暂无记录</small></div>
-            <p className="empty-data">还没有学习记录。</p>
-          </div>
-        </div>
-        <aside className="growth-side">
-          <div className="data-card leet-card">
-            <small>LEETCODE / 公开账号</small>
-            <div className="leet-total"><strong>6</strong><span>累计已解</span></div>
-            <div className="leet-parts"><div><span>简单</span><b>6</b></div><div><span>中等</span><b>0</b></div><div><span>困难</span><b>0</b></div></div>
-            <p>更新于 2026.12.24 · 读取自公开主页</p>
-            <a href="https://leetcode.cn/u/6racious-yonathxgy/" target="_blank" rel="noreferrer">查看主页 ↗</a>
-          </div>
-          <div className="data-card how-card"><small>HOW IT WORKS / 数据怎么来</small><p>目前还没有手动录入的学习数据；LeetCode 累计解题数从公开主页读取。没有记录就留白，不补假数据。</p></div>
-        </aside>
-      </div>
+      {openCodeNote ? <FullCodeDialog note={openCodeNote} onClose={closeCode} triggerRef={codeTriggerRef} /> : null}
       <PageFoot />
     </>
   );
@@ -417,7 +564,7 @@ function AboutPage() {
             <div className="profile-photo"><img src="/avatar.jpg" alt="Zane-Alpha 的头像" /><span>PLAYER FILE / 01</span></div>
             <h2>Zane-Alpha</h2>
             <p>软件工程 · 2030 届</p>
-            <div className="profile-tags"><span>交互作品</span><span>成长记录</span></div>
+            <div className="profile-tags"><span>交互作品</span></div>
           </div>
         </aside>
         <div className="about-body">
@@ -443,7 +590,7 @@ function AboutPage() {
           </section>
           <section>
             <h2><small>04</small>我还想留下什么</h2>
-            <p>希望通过手记和成长记录，留下学习中的小发现、踩过的坑和每天的轨迹。</p>
+            <p>希望通过手记，留下学习中的小发现、踩过的坑和每天的轨迹。</p>
             <p className="about-sign">这就是现在的我。 — Zane-Alpha</p>
           </section>
         </div>
@@ -491,7 +638,8 @@ function ContactPage() {
           <a href="https://github.com/king16-code" target="_blank" rel="noreferrer"><i>GH</i><span><small>GITHUB / 代码与仓库</small><b>github.com/king16-code</b></span><em>↗</em></a>
           <a href="https://space.bilibili.com/2027916632" target="_blank" rel="noreferrer"><i>B</i><span><small>BILIBILI / 哔哩哔哩</small><b>space.bilibili.com/<wbr />2027916632</b></span><em>↗</em></a>
           <a href="https://leetcode.cn/u/6racious-yonathxgy/" target="_blank" rel="noreferrer"><i>LC</i><span><small>LEETCODE / 做题记录</small><b>6racious-yonathxgy</b></span><em>↗</em></a>
-          <a href="#/works"><i>W</i><span><small>WORK / 先看看我做过什么</small><b>作品收藏 · 从作品开始认识我</b></span><em>→</em></a>
+          <a href="#/games"><i>G</i><span><small>GAME WORKS / 游戏作品</small><b>问津 · 雷霆战机</b></span><em>→</em></a>
+          <a href="#/non-games"><i>N</i><span><small>NON-GAME / 非游戏作品</small><b>51 点阵温度表情系统</b></span><em>→</em></a>
         </div>
       </div>
       <div className="page-note">
@@ -528,16 +676,16 @@ function FriendsPage() {
   );
 }
 
-export default function PageView({ view }: PageProps) {
+export default function PageView({ view, noteSection }: PageProps) {
   return (
     <main className={`page page-${view}`}>
       <div className="page-grid" aria-hidden="true">
         <CursorGrid {...GRID_FX} />
       </div>
       <div className="page-shell">
-        {view === "works" && <WorksPage />}
-        {view === "notes" && <NotesPage />}
-        {view === "growth" && <GrowthPage />}
+        {view === "games" && <GamesPage />}
+        {view === "non-games" && <NonGamesPage />}
+        {view === "notes" && <NotesPage noteSection={noteSection} />}
         {view === "about" && <AboutPage />}
         {view === "friends" && <FriendsPage />}
         {view === "contact" && <ContactPage />}

@@ -12,30 +12,88 @@ const HOLO_FX = {
   glare: 0.13,
 } as const;
 
-const sections = [
-  { label: "作品", en: "WORKS", kind: "ARTIFACT · 作品牌组", sub: "作品收藏卡 · 持续更新", image: "/cards/works.png", accent: "#ffb36a", deep: "#3a1722" },
-  { label: "成长", en: "GROWTH", kind: "ASCENT · 晋升星盘", sub: "学习时长、热力图与 LeetCode", image: "/cards/growth.png", accent: "#ffc3ee", deep: "#211747" },
-  { label: "手记", en: "NOTES", kind: "SPELL · 秘典书阁", sub: "制作手记 · 学习小记 · 生活随想", image: "/cards/notes.png", accent: "#dcb8ff", deep: "#1d184b" },
-  { label: "关于我", en: "ABOUT", kind: "HERO · 英雄档案", sub: "角色档案 · 能力事实与方向", image: "/cards/about.png", accent: "#ffd09a", deep: "#32182e" },
-  { label: "友链", en: "FRIENDS", kind: "ALLIANCE · 旅人契约", sub: "朋友的小站 · 去更大的世界看看", image: "/cards/friends.png", accent: "#ffd58b", deep: "#192447" },
-  { label: "联系", en: "CONTACT", kind: "SIGNAL · 信使徽记", sub: "邮箱 · GitHub · B站 · LeetCode", image: "/cards/contact.png", accent: "#d3ccff", deep: "#1a1e4c" },
+type View = "home" | "games" | "non-games" | "notes" | "about" | "friends" | "contact";
+type NoteSection = "study" | "life";
+type RouteState = { view: View; noteSection: NoteSection };
+
+type Section = {
+  label: string;
+  en: string;
+  kind: string;
+  sub: string;
+  image: string;
+  accent: string;
+  deep: string;
+  view: Exclude<View, "home">;
+  href: string;
+  cardClass?: string;
+};
+
+// 删掉成长、把原来的作品拆成游戏 / 非游戏后，牌组仍是六张。
+const sections: Section[] = [
+  { label: "游戏作品", en: "GAMES", kind: "GAME WORKS · 游戏牌组", sub: "问津 · 雷霆战机 · 交互与实验", image: "/cards/games.png", accent: "#ff9c87", deep: "#3b1624", view: "games", href: "#/games" },
+  { label: "非游戏作品", en: "BUILD", kind: "NON-GAME · 造物牌组", sub: "51 点阵温度表情系统 · 课程设计", image: "/cards/non-games.png", accent: "#ffd58b", deep: "#2b1a2f", view: "non-games", href: "#/non-games", cardClass: "card-label-long" },
+  { label: "手记", en: "NOTES", kind: "SPELL · 秘典书阁", sub: "学习手记 · 生活随想", image: "/cards/notes.png", accent: "#dcb8ff", deep: "#1d184b", view: "notes", href: "#/notes/study" },
+  { label: "关于我", en: "ABOUT", kind: "HERO · 英雄档案", sub: "角色档案 · 能力事实与方向", image: "/cards/about.png", accent: "#ffd09a", deep: "#32182e", view: "about", href: "#/about" },
+  { label: "友链", en: "FRIENDS", kind: "ALLIANCE · 旅人契约", sub: "朋友的小站 · 去更大的世界看看", image: "/cards/friends.png", accent: "#ffd58b", deep: "#192447", view: "friends", href: "#/friends" },
+  { label: "联系", en: "CONTACT", kind: "SIGNAL · 信使徽记", sub: "邮箱 · GitHub · B站 · LeetCode", image: "/cards/contact.png", accent: "#d3ccff", deep: "#1a1e4c", view: "contact", href: "#/contact" },
 ];
 
-type View = "home" | "works" | "notes" | "growth" | "about" | "friends" | "contact";
+function replaceHash(hash: string) {
+  window.history.replaceState(null, "", hash);
+}
 
-function readView(): View {
-  const hash = window.location.hash.replace(/^#\/?/, "");
-  return hash === "works" || hash === "notes" || hash === "growth" || hash === "about" || hash === "friends" || hash === "contact"
-    ? hash
-    : "home";
+function readRoute(): RouteState {
+  const hash = window.location.hash.replace(/^#\/?/, "").replace(/\/+$/, "");
+  if (hash === "works") {
+    replaceHash("#/games");
+    return { view: "games", noteSection: "study" };
+  }
+  if (hash === "growth") {
+    replaceHash("#/home");
+    return { view: "home", noteSection: "study" };
+  }
+  if (hash === "notes" || hash === "") {
+    if (hash === "notes") replaceHash("#/notes/study");
+    return { view: hash === "notes" ? "notes" : "home", noteSection: "study" };
+  }
+  if (hash === "notes/study") return { view: "notes", noteSection: "study" };
+  if (hash === "notes/life") return { view: "notes", noteSection: "life" };
+  if (hash === "games" || hash === "non-games" || hash === "about" || hash === "friends" || hash === "contact") {
+    return { view: hash, noteSection: "study" };
+  }
+  return { view: "home", noteSection: "study" };
+}
+
+function SideDirectory({ view, noteSection }: { view: View; noteSection: NoteSection }) {
+  return (
+    <nav className="side-directory" aria-label="页面目录">
+      {sections.map((s) => {
+        const active = s.view === view;
+        const href = s.view === "notes" ? `#/notes/${view === "notes" ? noteSection : "study"}` : s.href;
+        return (
+          <a
+            key={s.view}
+            href={href}
+            className={active ? "is-current" : undefined}
+            aria-current={active ? "page" : undefined}
+            aria-label={active ? `当前目录：${s.label}` : `跳转到${s.label}`}
+          >
+            <span className="side-directory-tag" aria-hidden="true">{s.label}</span>
+            <span className="side-directory-line" aria-hidden="true" />
+          </a>
+        );
+      })}
+    </nav>
+  );
 }
 
 export default function App() {
-  const [view, setView] = useState<View>(readView);
+  const [route, setRoute] = useState<RouteState>(readRoute);
   useEffect(() => {
     const onHash = () => {
-      const next = readView();
-      setView(next);
+      const next = readRoute();
+      setRoute(next);
       if (window.location.hash === "#portal") {
         window.setTimeout(() => document.getElementById("portal")?.scrollIntoView({ behavior: "smooth" }), 60);
       } else {
@@ -45,6 +103,7 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  const view = route.view;
   return (
     <>
       <div className="world-backdrop" aria-hidden="true">
@@ -102,7 +161,7 @@ export default function App() {
                 className="nav-card"
                 key={s.label}
                 style={{ "--accent": s.accent, "--deep": s.deep } as CSSProperties}
-                href={`#/${s.en.toLowerCase()}`}
+                href={s.href}
                 aria-label={`进入${s.label}板块`}
               >
                 <HoloCard
@@ -120,7 +179,7 @@ export default function App() {
                 >
                   {/* 外框、名称牌、说明全部作为 HoloCard 的 children 放进转动层，
                       指针倾斜时与牌身一起旋转，不再各转各的。 */}
-                  <span className="battle-frame" aria-hidden="true">
+                  <span className={`battle-frame${s.cardClass ? ` ${s.cardClass}` : ""}`} aria-hidden="true">
                     <span className="card-cost">{String(i + 1).padStart(2, "0")}</span>
                     <span className="card-nameplate">
                       <b>{s.label}</b>
@@ -148,7 +207,10 @@ export default function App() {
       </section>
         </>
       ) : (
-        <PageView view={view} />
+        <>
+          <PageView view={view} noteSection={route.noteSection} />
+          <SideDirectory view={view} noteSection={route.noteSection} />
+        </>
       )}
     </>
   );
